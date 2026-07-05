@@ -3,36 +3,28 @@ import pandas as pd
 import numpy as np
 import joblib
 
-# -------------------------------------------------------
-# Page Configuration
-# -------------------------------------------------------
+# Page Config
+# 
 
 st.set_page_config(
     page_title="EMI Amount Prediction",
-    page_icon="💰",
     layout="wide"
 )
 
-st.title("💰 EMI Amount Prediction")
+st.title("EMI Amount Prediction")
 st.markdown("---")
 
-# -------------------------------------------------------
 # Load Saved Files
-# -------------------------------------------------------
 
 model = joblib.load("regression_model.pkl")
 scaler = joblib.load("scaler.pkl")
 feature_columns = joblib.load("feature_columns.pkl")
 
-# -------------------------------------------------------
 # Preprocessing Function
-# -------------------------------------------------------
 
 def preprocess_input(df):
 
-    # -----------------------------
     # Feature Engineering
-    # -----------------------------
 
     df["debit_to_income_ratio"] = (
         df["current_emi_amount"] /
@@ -73,9 +65,7 @@ def preprocess_input(df):
         (df["total_monthly_expenses"] + 1)
     )
 
-    # -----------------------------
     # One-Hot Encoding
-    # -----------------------------
 
     categorical = df.select_dtypes(include="object")
     numerical = df.select_dtypes(exclude="object")
@@ -85,9 +75,7 @@ def preprocess_input(df):
         drop_first=True
     )
 
-    # -----------------------------
     # Scale Numerical Features
-    # -----------------------------
 
     numerical_scaled = scaler.transform(numerical)
 
@@ -96,9 +84,7 @@ def preprocess_input(df):
         columns=numerical.columns
     )
 
-    # -----------------------------
     # Merge Features
-    # -----------------------------
 
     final = pd.concat(
         [
@@ -108,9 +94,7 @@ def preprocess_input(df):
         axis=1
     )
 
-    # -----------------------------
     # Match Training Columns
-    # -----------------------------
 
     final = final.reindex(
         columns=feature_columns,
@@ -119,15 +103,11 @@ def preprocess_input(df):
 
     return final
 
-# -------------------------------------------------------
 # User Input Section
-# -------------------------------------------------------
 
 st.subheader("Enter Applicant Details")
 
-# -------------------------------------------------------
 # USER INPUT FORM
-# -------------------------------------------------------
 
 col1, col2 = st.columns(2)
 
@@ -350,30 +330,22 @@ if st.button("💰 Predict Maximum EMI", use_container_width=True):
 
     })
 
-    # -----------------------------------
     # Apply Preprocessing
-    # -----------------------------------
 
     processed_input = preprocess_input(input_df)
 
-    # -----------------------------------
     # Predict EMI
-    # -----------------------------------
 
     predicted_emi = model.predict(processed_input)[0]
 
-    # -----------------------------------
     # Round Prediction
-    # -----------------------------------
 
     predicted_emi = round(float(predicted_emi), 2)
 
     st.markdown("---")
     st.subheader("Prediction Result")
 
-    # -----------------------------------
     # Display EMI
-    # -----------------------------------
 
     st.metric(
         label="Predicted Maximum Monthly EMI",
